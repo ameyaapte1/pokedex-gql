@@ -1,21 +1,19 @@
 import { gql } from '@apollo/client';
 import { useQuery } from '@apollo/client/react';
-
-export interface Pokemon {
-  id: string;
-  name: string;
-  types?: string[];
-  sprite?: string;
-}
-
-export interface PokemonDetail extends Pokemon {
-  // Details
-}
+import {
+  Pokemon,
+  PokemonDetail,
+  PokemonQueryResponse,
+  PokemonDetailsVariables,
+  RawPokemonData,
+  PokemonType,
+} from '../types/pokemon';
 
 export const GET_POKEMONS = gql`
-  query GetPokemons($search: String) {
+  query GetPokemons($search: String, $limit: Int!, $offset: Int!) {
     pokemon(
-      limit: 151
+      limit: $limit
+      offset: $offset
       order_by: { id: asc }
       where: {
         pokemonspecy: {
@@ -40,11 +38,22 @@ export const GET_POKEMONS = gql`
         }
       }
     }
+    pokemon_aggregate(
+      where: {
+        pokemonspecy: {
+          pokemonspeciesnames: { language: { name: { _eq: "en" } }, name: { _regex: $search } }
+        }
+      }
+    ) {
+      aggregate {
+        count
+      }
+    }
   }
 `;
 
 export const GET_POKEMON_DETAILS = gql`
-  query GetPokemonDetails($id: String!) {
+  query GetPokemonDetails($id: Int!) {
     pokemon(where: { id: { _eq: $id } }) {
       id
       pokemonspecy {
@@ -76,25 +85,79 @@ export const GET_POKEMON_DETAILS = gql`
 `;
 
 // Search should be done client-side for the mid-level assessment. Uncomment for the senior assessment.
-export const useGetPokemons = (/* search?: string */): {
+export const useGetPokemons = (
+  page: number = 1,
+  pageSize: number = 20,
+  search?: string,
+): {
   data: Pokemon[];
   loading: boolean;
   error: useQuery.Result['error'];
+  totalCount: number;
 } => {
-  const { data, loading, error } = useQuery<{ pokemon: any[] }>(GET_POKEMONS, {
+  const offset = (page - 1) * pageSize;
+  const searchRegex = search ? `(?i).*${search}.*` : '';
+
+  const { data, loading, error } = useQuery<PokemonQueryResponse>(GET_POKEMONS, {
     variables: {
-      search: '', // `.*${search}.*`,
+      search: searchRegex,
+      limit: pageSize,
+      offset,
     },
   });
 
   return {
     data:
       data?.pokemon?.map(
-        (p): Pokemon => ({
+        (p: RawPokemonData): Pokemon => ({
           id: p.id,
-          name: p.pokemonspecy.pokemonspeciesnames?.[0]?.name,
+          name: p.pokemonspecy.pokemonspeciesnames?.[0]?.name || 'Unknown',
+          types:
+            p.pokemontypes
+              ?.map((pt: PokemonType) => pt.type.typenames?.[0]?.name)
+              .filter(Boolean) || [],
+          sprite: p.pokemonsprites?.[0]?.sprites || '',
         }),
       ) ?? [],
+    loading,
+    error,
+    totalCount: data?.pokemon_aggregate?.aggregate?.count ?? 0,
+  };
+};
+
+export const useGetPokemonDetails = (
+  id?: number,
+): {
+  data: PokemonDetail | null;
+  loading: boolean;
+  error: useQuery.Result['error'];
+} => {
+  const { data, loading, error } = useQuery<PokemonQueryResponse, PokemonDetailsVariables>(
+    GET_POKEMON_DETAILS,
+    {
+      variables: { id },
+      skip: !id,
+    },
+  );
+
+  const pokemon = data?.pokemon?.[0];
+
+  return {
+    data: pokemon
+      ? {
+          id: pokemon.id,
+          name: pokemon.pokemonspecy?.pokemonspeciesnames?.[0]?.name || 'Unknown',
+          types:
+            pokemon.pokemontypes
+              ?.map((pt: PokemonType) => pt.type.typenames?.[0]?.name)
+              .filter(Boolean) || [],
+          sprite: pokemon.pokemonsprites?.[0]?.sprites || '',
+          height: pokemon.height,
+          weight: pokemon.weight,
+          captureRate: pokemon.pokemonspecy?.capture_rate,
+          stats: pokemon.pokemonstats || [],
+        }
+      : null,
     loading,
     error,
   };

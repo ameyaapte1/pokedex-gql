@@ -1,0 +1,127 @@
+import { tss } from '../tss';
+
+export const useStyles = tss.create(({ theme }) => ({
+  root: {
+    color: theme.color.text.primary,
+    padding: '20px',
+    maxWidth: '1400px',
+    margin: '0 auto',
+  },
+  loadingContainer: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: '100vh',
+    gap: '20px',
+    color: theme.color.text.primary,
+  },
+  loadingSpinner: {
+    width: '50px',
+    height: '50px',
+    border: '4px solid rgba(250, 250, 250, 0.2)',
+    borderTop: '4px solid #FAFAFA',
+    borderRadius: '50%',
+    animation: 'spin 1s linear infinite',
+    '@keyframes spin': {
+      '0%': { transform: 'rotate(0deg)' },
+      '100%': { transform: 'rotate(360deg)' },
+    },
+  },
+  loadingText: {
+    fontSize: '18px',
+  },
+  errorText: {
+    fontSize: '18px',
+    color: '#ff6b6b',
+  },
+  emptyText: {
+    fontSize: '18px',
+    opacity: 0.7,
+  },
+  searchingIndicator: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: '12px',
+    padding: '16px',
+    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    borderRadius: '8px',
+    marginBottom: '20px',
+    fontSize: '16px',
+    color: theme.color.text.primary,
+  },
+  pokemonList: {
+    padding: 0,
+    margin: 0,
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
+    gap: '20px',
+  },
+  pokemonCard: {
+    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    borderRadius: '12px',
+    padding: '20px',
+    transition: 'all 0.3s ease',
+    cursor: 'pointer',
+    border: '2px solid transparent',
+    '&:hover': {
+      backgroundColor: 'rgba(255, 255, 255, 0.1)',
+      transform: 'translateY(-5px)',
+      boxShadow: '0 8px 16px rgba(0, 0, 0, 0.3)',
+      borderColor: 'rgba(250, 250, 250, 0.3)',
+    },
+    '&:focus': {
+      outline: '2px solid rgba(250, 250, 250, 0.5)',
+      outlineOffset: '2px',
+    },
+  },
+  cardContent: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    gap: '15px',
+  },
+  pokemonImage: {
+    width: '150px',
+    height: '150px',
+    objectFit: 'contain',
+  },
+  pokemonInfo: {
+    width: '100%',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '10px',
+  },
+  pokemonHeader: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  pokemonName: {
+    fontSize: '20px',
+    fontWeight: '600',
+    margin: 0,
+    textTransform: 'capitalize',
+    color: theme.color.text.primary,
+  },
+  pokemonNumber: {
+    fontSize: '16px',
+    fontWeight: '500',
+    color: 'rgba(250, 250, 250, 0.6)',
+  },
+  pokemonTypes: {
+    display: 'flex',
+    gap: '8px',
+    flexWrap: 'wrap',
+  },
+  typeTag: {
+    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+    padding: '4px 12px',
+    borderRadius: '20px',
+    fontSize: '14px',
+    fontWeight: '500',
+    textTransform: 'capitalize',
+    color: theme.color.text.primary,
+  },
+}));
